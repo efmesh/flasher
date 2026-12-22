@@ -45,6 +45,30 @@ describe('manifest', () => {
   it('lists a file for every allowlisted device in every build', () => {
     for (const b of manifestJson.builds) for (const d of EF_DEVICES) expect(b.targets[d.target]?.length).toBeGreaterThan(0)
   })
+  it('ESP32 targets carry one factory image at offset 0, written files have offsets; nRF52 targets one uf2', () => {
+    const ef = manifestJson.builds.find((b: any) => b.kind === 'ef')
+    for (const d of EF_DEVICES) {
+      const files = ef.targets[d.target]
+      if (d.arch === 'esp32') {
+        expect(files.filter((f: any) => f.role === 'factory').map((f: any) => f.offset), d.target).toEqual([0])
+        for (const f of files.filter((f: any) => f.role === 'littlefs')) expect(f.offset, d.target).toBeGreaterThan(0)
+      }
+      else {
+        expect(files.filter((f: any) => f.role === 'uf2').length, d.target).toBe(1)
+      }
+    }
+  })
+  it('refuses unknown roles, a written file without offset, and targets without exactly one primary file', () => {
+    const base = { schema: 'efmesh-flasher/ef27/v1', frozen: '', builds: [] as any[] }
+    const one = (files: any[]) => ({ ...base, builds: [{ id: 'x', kind: 'ef', default: true, title: '', version: '', summary: '', source: '', targets: { t: files } }] })
+    const h = 'a'.repeat(64)
+    expect(() => validateManifest(one([{ role: 'factory', path: 'a.bin', sha256: h, size: 1, offset: 0 }]))).not.toThrow()
+    expect(() => validateManifest(one([{ role: 'factory', path: 'a.bin', sha256: h, size: 1 }]))).toThrow(/offset/)
+    expect(() => validateManifest(one([{ role: 'factory', path: 'a.bin', sha256: h, size: 1, offset: 0 }, { role: 'littlefs', path: 'b.bin', sha256: h, size: 1 }]))).toThrow(/offset/)
+    expect(() => validateManifest(one([{ role: 'boot', path: 'a.bin', sha256: h, size: 1 }]))).toThrow(/role/)
+    expect(() => validateManifest(one([{ role: 'update', path: 'a.bin', sha256: h, size: 1 }]))).toThrow(/exactly one/)
+    expect(() => validateManifest(one([{ role: 'uf2', path: 'a.uf2', sha256: h, size: 1 }, { role: 'uf2', path: 'b.uf2', sha256: h, size: 1 }]))).toThrow(/exactly one/)
+  })
   it('refuses paths that leave the EF origin', () => {
     const base = 'https://ef.example/flash/ef27'
     expect(resolveFileUrl('ef27/a.bin', base)).toBe('https://ef.example/flash/ef27/ef27/a.bin')

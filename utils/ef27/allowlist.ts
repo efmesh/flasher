@@ -53,6 +53,35 @@ export const EF_ALLOWLIST: Entry[] = [
     name: 'Seeed SenseCAP T1000-E',
     uf2: { enterBootloader: 'Hold the button, plug in the magnetic USB cable, then let go when the light stays on.', driveName: 'T1000-E' },
   },
+  // Festival-common extras (12-22): only offered because the EF build exists for them.
+  { target: 'heltec-wireless-tracker', name: 'Heltec Wireless Tracker (V1.1)' },
+  { target: 't-deck', name: 'LILYGO T-Deck' },
+  {
+    target: 'heltec-mesh-node-t114',
+    name: 'Heltec Mesh Node T114',
+    uf2: { enterBootloader: 'Press the reset button twice quickly.', driveName: 'HT-n5262' },
+  },
+  {
+    target: 'seeed_xiao_nrf52840_kit',
+    name: 'Seeed XIAO nRF52840 kit',
+    uf2: { enterBootloader: 'Press the tiny reset button twice quickly.', driveName: 'XIAO-SENSE' },
+  },
+  // Devices the efmesh site recommends (Will 12-22). Drive names come from the board files
+  // (X1: usb_product X1-BOOT; RAK3401 uses the RAK4631 WisBlock bootloader): bench-verify.
+  {
+    target: 'seeed_mesh_tracker_X1',
+    name: 'Seeed SenseCAP MeshTracker X1',
+    uf2: { enterBootloader: 'Press the button twice quickly while it is plugged in.', driveName: 'X1-BOOT' },
+  },
+  {
+    // PeakMesh Ultimate / Summit / Altitude / Magnet Mover / Magnet Climber with the "RAK High Power
+    // Kit" radio. UNCONFIRMED board: RAK3401 + 1 W booster (the kit the site's DIY fallback names);
+    // check on a unit. The "Standard" radio option is probably a RAK4631: pick RAK WisBlock 4631.
+    target: 'rak3401-1watt',
+    name: 'PeakMesh solar camp node, RAK High Power Kit (RAK3401 1W)',
+    uf2: { enterBootloader: 'Open the case and press the reset button on the WisBlock board twice quickly.', driveName: 'RAK4631' },
+  },
+  { target: 'station-g3', name: 'B&Q Station G3' },
 ]
 
 interface HardwareRow {

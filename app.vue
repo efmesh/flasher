@@ -97,7 +97,7 @@ const buildsForDevice = computed(() =>
 )
 const build = computed(() => buildsForDevice.value.find(b => b.id === buildId.value) ?? null)
 const files = computed(() => (build.value && device.value ? build.value.targets[device.value.target] ?? [] : []))
-const file = computed(() => files.value[0] ?? null)
+const file = computed(() => (device.value?.arch === 'esp32' ? files.value.find(f => f.role === 'factory') : files.value.find(f => f.role === 'uf2')) ?? null)
 
 // Preselect the EF build whenever the device (and so the build list) changes.
 watch(buildsForDevice, (builds) => {
