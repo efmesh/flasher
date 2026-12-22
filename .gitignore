@@ -99,3 +99,7 @@ sw.*
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# EF27 local placeholder firmware (scripts/ef27-fixtures.mjs)
+ef27-local/
+test-results/
