@@ -25,7 +25,9 @@ const BUILDS = [
     title: 'EF Mesh firmware (M-Powered)',
     version: '2.8.4.ef27-cf1f92e',
     summary: 'EF settings built in (MediumFast, US, EF channels, event mode) plus the EF position patch: your squad gets your exact position, and forest-chat gets an approximate one (about 90 m) that anyone at EF can see. Turn forest-chat position off to stop that.',
-    source: 'https://github.com/efmesh/firmware/tree/ef27',
+    // GPL: the source link must name the exact commit each binary was built from (the one in the
+    // version label), never a moving branch.
+    source: 'https://github.com/efmesh/firmware/tree/cf1f92e',
   },
   {
     id: 'official',
@@ -63,7 +65,7 @@ if (process.argv.includes('--check')) {
 
 const manifest = {
   schema: 'efmesh-flasher/ef27/v1',
-  frozen: 'PROTOTYPE 2026-12-22: placeholder files, not firmware. Real builds and hashes land at the May 15 freeze.',
+  frozen: 'PROTOTYPE 2026-12-22: placeholder files, not firmware. Real builds and hashes land at the May 15 freeze, all from ONE firmware commit: version label, source link and binaries must name the same commit.',
   builds: [],
 }
 for (const b of BUILDS) {

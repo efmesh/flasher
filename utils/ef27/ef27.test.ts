@@ -35,6 +35,13 @@ describe('manifest', () => {
     expect(orderedBuilds(m)[0].kind).toBe('ef')
     expect(m.builds.some(b => b.kind === 'official')).toBe(true)
   })
+  it('each build links its source at the exact commit in its version label, never a branch (GPL)', () => {
+    for (const b of manifestJson.builds) {
+      const commit = /([0-9a-f]{7,40})$/.exec(b.version)?.[1]
+      expect(commit, b.id).toBeTruthy()
+      expect(b.source, b.id).toMatch(new RegExp(`/tree/${commit}$`))
+    }
+  })
   it('lists a file for every allowlisted device in every build', () => {
     for (const b of manifestJson.builds) for (const d of EF_DEVICES) expect(b.targets[d.target]?.length).toBeGreaterThan(0)
   })

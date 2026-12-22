@@ -16,7 +16,7 @@
     "test:run": "vitest run",
     "survey:devices": "node scripts/require-modern-node.mjs && node scripts/gen-device-options.ts",
     "survey:schema": "node scripts/require-modern-node.mjs && node scripts/gen-appsscript-schema.ts",
-    "survey:generate": "pnpm run survey:devices && pnpm run survey:schema",
+    "survey:generate": "npm run survey:devices && npm run survey:schema",
     "ef27:fixtures": "node scripts/ef27-fixtures.mjs",
     "ef27:build": "EF_BASE_URL=http://localhost:4327/flash/ef27 nuxt generate",
     "ef27:serve": "node scripts/ef27-serve.mjs",
