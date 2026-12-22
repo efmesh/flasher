@@ -43,7 +43,7 @@
           :device="device"
           :build="build"
           :file="file"
-          @done="flashed = true"
+          @done="(usedBefore: boolean) => { flashed = true; keptOldSettings = usedBefore }"
         />
       </section>
 
@@ -53,6 +53,12 @@
           Firmware is on. Next: names, your squad and the sharing switch. It takes about 30 seconds
           and nothing about your squad is sent to us.
         </p>
+        <div v-if="keptOldSettings" class="ef-alert ef-alert-bad" role="alert" data-testid="next-kept-settings">
+          <strong>Required for a node you used before:</strong> your old channels and their position settings are still
+          on it. A channel set to precise (the 2026 guide said so for forest-chat and Weather), or the sample squad
+          <code>chgme-squad</code> with position on, can share your exact location with strangers. Before EF, open the
+          setup page and fix every red item, or factory reset the node in the Meshtastic app so the EF settings load.
+        </div>
         <a class="ef-btn ef-btn-primary ef-btn-big" :href="EF_SETUP_URL" data-testid="next-setup">Next: set up for EF</a>
       </section>
     </main>
@@ -76,6 +82,8 @@ import EfFooter from '~/components/ef27/EfFooter.vue'
 const deviceTarget = ref<string | null>(null)
 const buildId = ref<string | null>(null)
 const flashed = ref(false)
+// nRF52 UF2 keeps the node's settings (no erase), so a reused node needs the checker or a factory reset.
+const keptOldSettings = ref(false)
 
 const manifest = ref<Ef27Manifest | null>(null)
 const manifestState = ref<'loading' | 'ready' | 'error'>('loading')
@@ -97,6 +105,7 @@ watch(buildsForDevice, (builds) => {
 }, { immediate: true })
 watch([deviceTarget, buildId], () => {
   flashed.value = false
+  keptOldSettings.value = false
 })
 
 onMounted(async () => {
