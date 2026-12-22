@@ -22,6 +22,19 @@ npm run ef27:build      # nuxt generate with EF_BASE_URL=http://localhost:4327/f
 npm run ef27:e2e        # headless checks + screenshots in docs/screenshots/ (no hardware: Web Serial is stubbed)
 ```
 
+Release checklist (review 2026-12-22 L6):
+- **Source for every binary (GPL).** Each build's `source` in the manifest points at the exact firmware
+  commit in its version label (a test checks this), never a branch. At the freeze, build all EF binaries
+  from ONE commit and regenerate version, source and hashes together. The EF binary embeds the shared
+  `efgw` MQTT login, so the published corresponding source must include it too (it can be read out of the
+  binary anyway).
+- **Deploy headers.** The meta CSP can't carry `frame-ancestors`, so the host must send
+  `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY` (the local server does).
+- Open: `script-src 'unsafe-inline'` stays while Nuxt inlines its bootstrap; replacing it needs a hash
+  computed after `nuxt generate`. Unused upstream dependencies (`@meshtastic/core`,
+  `@meshtastic/transport-web-serial`, `@nuxtjs/i18n`, xterm) are still in `package.json`; removing them
+  needs a lockfile refresh with network access.
+
 Meshtastic® is a registered trademark of Meshtastic LLC. EF Mesh is a community project and is not
 affiliated with or endorsed by the Meshtastic project.
 

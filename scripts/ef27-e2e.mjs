@@ -43,6 +43,12 @@ const SERIAL_STUB = () => {
   })
 }
 
+{
+  // The meta CSP can't carry frame-ancestors; the server must (the real host too: README "Deploy headers").
+  const r = await fetch(`${ORIGIN}/`)
+  check('no framing: frame-ancestors none + X-Frame-Options DENY', r.headers.get('content-security-policy') === "frame-ancestors 'none'" && r.headers.get('x-frame-options') === 'DENY')
+}
+
 const browser = await chromium.launch()
 async function newPage(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, isMobile: !!opts.mobile, hasTouch: !!opts.mobile, acceptDownloads: true })

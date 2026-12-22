@@ -38,6 +38,11 @@ function resolvePath(url) {
 createServer((req, res) => {
   const file = resolvePath(req.url)
   if (!file) { res.writeHead(404).end('not found'); return }
-  res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' })
+  // frame-ancestors only works as a header (the meta CSP can't carry it): no framing, so the flasher can't be
+  // overlaid by another site. The real host must send the same two headers (README "Deploy headers").
+  res.writeHead(200, {
+    'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store',
+    'content-security-policy': "frame-ancestors 'none'", 'x-frame-options': 'DENY',
+  })
   createReadStream(file).pipe(res)
 }).listen(PORT, '127.0.0.1', () => console.log(`EF flasher on http://localhost:${PORT}/`))
