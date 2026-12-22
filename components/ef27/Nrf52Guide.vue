@@ -22,12 +22,12 @@
       <li>
         <h3>Put the node in install mode</h3>
         <p>Plug the {{ device.name }} into your computer. {{ device.uf2!.enterBootloader }}</p>
-        <img src="/img/ef27/uf2-bootloader.svg" alt="Placeholder: photo of the reset button on this node" class="ef-photo">
+        <img :src="pub('img/ef27/uf2-bootloader.svg')" alt="Placeholder: photo of the reset button on this node" class="ef-photo">
       </li>
       <li>
         <h3>Find the drive</h3>
         <p>A drive called <strong>{{ device.uf2!.driveName }}</strong> appears on your computer, like a USB stick.</p>
-        <img src="/img/ef27/uf2-drive.svg" alt="Placeholder: screenshot of the node's drive in Finder and Explorer" class="ef-photo">
+        <img :src="pub('img/ef27/uf2-drive.svg')" alt="Placeholder: screenshot of the node's drive in Finder and Explorer" class="ef-photo">
       </li>
       <li>
         <h3>Drag the file onto the drive</h3>
@@ -35,7 +35,7 @@
           Drag <code>{{ fileName }}</code> onto <strong>{{ device.uf2!.driveName }}</strong>. The drive disappears and the
           node restarts by itself. A "disk not ejected properly" warning is normal.
         </p>
-        <img src="/img/ef27/uf2-drag.svg" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
+        <img :src="pub('img/ef27/uf2-drag.svg')" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
       </li>
     </ol>
     <fieldset class="ef-reuse" data-testid="uf2-reuse">
@@ -62,6 +62,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import IntegrityRefusal from './IntegrityRefusal.vue'
+import { pub } from '~/utils/ef27/config'
 import type { EfDevice } from '~/utils/ef27/allowlist'
 import { fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'

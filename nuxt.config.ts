@@ -13,8 +13,12 @@ import { defineNuxtConfig } from 'nuxt/config'
 // that forgot to set EF_BASE_URL fails closed instead of fetching from somewhere else.
 const EF_BASE_URL_PLACEHOLDER = 'https://ef-origin-placeholder.invalid/flash/ef27'
 const efBaseUrl = (process.env.EF_BASE_URL || EF_BASE_URL_PLACEHOLDER).replace(/\/+$/, '')
-const efOrigin = new URL(efBaseUrl).origin
+// A root-relative EF_BASE_URL ('/flash/ef27') is same-origin: connect-src stays 'self' only.
+const efSameOrigin = efBaseUrl.startsWith('/') && !efBaseUrl.startsWith('//')
+const efOrigin = efSameOrigin ? '' : new URL(efBaseUrl).origin
 const efSetupUrl = process.env.EF_SETUP_URL || '/setup'
+// Public base path, e.g. NUXT_APP_BASE_URL=/flash/ for efmesh.com/flash (Nuxt reads the same variable).
+const efPublicBase = `/${(process.env.NUXT_APP_BASE_URL || '/').replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/')
 
 // Pin the frozen manifest: the app refuses a served manifest whose bytes differ.
 const manifestBytes = readFileSync(new URL('./ef27-manifest.json', import.meta.url))
@@ -22,7 +26,7 @@ const efManifestSha256 = createHash('sha256').update(manifestBytes).digest('hex'
 
 const csp = [
   `default-src 'self'`,
-  `connect-src 'self' ${efOrigin}`,
+  efOrigin ? `connect-src 'self' ${efOrigin}` : `connect-src 'self'`,
   `img-src 'self' data: blob:`,
   `style-src 'self' 'unsafe-inline'`,
   // Nuxt's generated index inlines its config bootstrap.
@@ -37,6 +41,7 @@ const ignoredDevWatchPaths = [
   '**/.claude/**',
   '**/.git/**',
   '**/.nuxt/**',
+  '**/.nuxt-efsite/**',
   '**/.output/**',
   '**/ef27-local/**',
   '**/test-results/**',
@@ -48,6 +53,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
 
   app: {
+    baseURL: efPublicBase,
     head: {
       title: 'EF Mesh Flasher, M-Powered',
       htmlAttrs: { lang: 'en' },
@@ -57,11 +63,15 @@ export default defineNuxtConfig({
         { 'http-equiv': 'Content-Security-Policy', 'content': csp },
         { name: 'referrer', content: 'no-referrer' },
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/img/ef27/favicon.svg' }],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: `${efPublicBase}img/ef27/favicon.svg` }],
     },
   },
   css: ['~/assets/css/ef27.css'],
 
+  // The efmesh.com site build (efmesh-site scripts/build-all.sh) uses its own build and output dirs,
+  // so it never clobbers .nuxt/.output from a concurrent `npm run ef27:build`.
+  buildDir: process.env.EF_NUXT_BUILD_DIR || '.nuxt',
+  nitro: { output: { dir: process.env.EF_NUXT_OUTPUT_DIR || '.output' } },
   ignore: ignoredDevWatchPaths,
   routeRules: { '/': { prerender: true } },
   watchers: { chokidar: { ignored: ignoredDevWatchPaths } },
@@ -72,6 +82,7 @@ export default defineNuxtConfig({
       'process.env.EF_BASE_URL': JSON.stringify(efBaseUrl),
       'process.env.EF_SETUP_URL': JSON.stringify(efSetupUrl),
       'process.env.EF_MANIFEST_SHA256': JSON.stringify(efManifestSha256),
+      'process.env.EF_PUBLIC_BASE': JSON.stringify(efPublicBase),
     },
     server: { watch: { ignored: ignoredDevWatchPaths } },
   },

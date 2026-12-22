@@ -1,7 +1,20 @@
 // Build-time constants for the EF Mesh Flasher (ef27). Inlined by vite.define in nuxt.config.ts.
 
-/** Our own origin + path that serves ef27-manifest.json and the firmware files. The only runtime origin. */
-export const EF_BASE_URL: string = process.env.EF_BASE_URL || 'https://ef-origin-placeholder.invalid/flash/ef27'
+/**
+ * Our own origin + path that serves ef27-manifest.json and the firmware files. The only runtime origin.
+ * A root-relative value (e.g. '/flash/ef27', the efmesh.com site build) means "this page's own origin":
+ * it is resolved here at runtime, and the build's CSP then allows connect-src 'self' only.
+ */
+const EF_BASE_URL_RAW: string = process.env.EF_BASE_URL || 'https://ef-origin-placeholder.invalid/flash/ef27'
+export const EF_BASE_URL: string = EF_BASE_URL_RAW.startsWith('/') && !EF_BASE_URL_RAW.startsWith('//')
+  ? new URL(EF_BASE_URL_RAW, globalThis.location?.origin ?? 'http://localhost').href.replace(/\/+$/, '')
+  : EF_BASE_URL_RAW
+
+/** The app's public base path (Nuxt app.baseURL, '/flash/' on efmesh.com). Always ends in '/'. */
+export const EF_PUBLIC_BASE: string = process.env.EF_PUBLIC_BASE || '/'
+
+/** A file from public/ (e.g. 'img/ef27/favicon.svg') under the app's base path. */
+export const pub = (path: string): string => `${EF_PUBLIC_BASE}${path.replace(/^\/+/, '')}`
 
 /** Where "Next: set up for EF" goes (the efmesh-setup Web Serial checker + QR builder). */
 export const EF_SETUP_URL: string = process.env.EF_SETUP_URL || '/setup'
