@@ -1,7 +1,7 @@
 <template>
   <div class="ef-app">
     <header class="ef-header">
-      <img src="/img/ef27/favicon.svg" alt="" class="ef-logo" width="40" height="40">
+      <img :src="pub('img/ef27/favicon.svg')" alt="" class="ef-logo" width="40" height="40">
       <div>
         <h1>EF Mesh Flasher <span class="ef-tag">M-Powered</span></h1>
         <p class="ef-sub">Put EF Mesh firmware on your node for Electric Forest 2027. About 3 minutes.</p>
@@ -70,7 +70,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { EF_DEVICES } from '~/utils/ef27/allowlist'
-import { EF_SETUP_URL } from '~/utils/ef27/config'
+import { EF_SETUP_URL, pub } from '~/utils/ef27/config'
 import { loadManifest, orderedBuilds, type Ef27Manifest } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'
 import EfDevicePicker from '~/components/ef27/DevicePicker.vue'
