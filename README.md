@@ -8,6 +8,9 @@ What changed (all in this branch):
 - New EF flow in `app.vue` + `components/ef27/`: device allowlist (`utils/ef27/allowlist.ts`),
   frozen firmware choice from `ef27-manifest.json` (EF build preselected, official unmodified build offered),
   ESP32 install in the browser (esptool-js), guided UF2 drag for nRF52, then "Next: set up for EF" -> `/setup`.
+- ESP32: the factory image (offset 0) and the littlefs image (spiffs offset from the build's mt.json) are
+  written after a full erase, like upstream's clean install; the app-only `update` image and nRF52 `.hex`
+  are listed with hashes but never written by the browser.
 - Every file is sha256-checked in the browser before anything is flashed or saved (`utils/ef27/verify.ts`);
   the manifest itself is pinned by hash at build time.
 - Removed: analytics/RUM/cookie plugins, remote fonts, PWA, i18n, the api.meshtastic.org proxy.
@@ -16,7 +19,9 @@ What changed (all in this branch):
 Local prototype:
 ```bash
 npm install
-npm run ef27:fixtures   # placeholder firmware files + manifest hashes (NOT firmware)
+EF_DIST=../efmesh-firmware/efmesh/dist/2.8.4-ef27-<sha> npm run ef27:fixtures
+                        # EF build = real binaries from the firmware dist (efmesh/BUILD.md there);
+                        # official build = placeholder filler until the freeze
 npm run ef27:test       # unit tests
 npm run ef27:build      # nuxt generate with EF_BASE_URL=http://localhost:4327/flash/ef27
 npm run ef27:e2e        # headless checks + screenshots in docs/screenshots/ (no hardware: Web Serial is stubbed)

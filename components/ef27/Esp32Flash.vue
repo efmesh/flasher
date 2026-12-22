@@ -46,7 +46,7 @@
 import { computed, ref } from 'vue'
 import IntegrityRefusal from './IntegrityRefusal.vue'
 import type { EfDevice } from '~/utils/ef27/allowlist'
-import { fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/manifest'
+import { ESP32_WRITE_ROLES, fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'
 
 const props = defineProps<{ device: EfDevice, build: Ef27Build, files: Ef27File[] }>()
@@ -67,8 +67,10 @@ async function install() {
   // 1. Download and verify EVERY file before the browser is asked for a serial port.
   const images = []
   try {
-    for (const f of props.files) {
-      if (f.role !== 'factory' || f.offset === undefined) throw new Error(`Unexpected file ${f.path} for an ESP32 node`)
+    const toWrite = props.files.filter(f => ESP32_WRITE_ROLES.includes(f.role))
+    if (toWrite.filter(f => f.role === 'factory').length !== 1) throw new Error('This build has no factory image for an ESP32 node')
+    for (const f of toWrite) {
+      if (f.offset === undefined) throw new Error(`Unexpected file ${f.path} for an ESP32 node`)
       const data = await fetchVerifiedFile(f)
       images.push({ data, offset: f.offset, label: f.path.split('/').pop()! })
     }

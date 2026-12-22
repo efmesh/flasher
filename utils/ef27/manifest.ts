@@ -4,9 +4,20 @@
 import { EF_BASE_URL, EF_MANIFEST_SHA256, EF_MANIFEST_URL } from './config'
 import { IntegrityError, verifySha256 } from './verify'
 
+export type Ef27Role = 'factory' | 'littlefs' | 'update' | 'uf2' | 'hex'
+export const EF27_ROLES: readonly Ef27Role[] = ['factory', 'littlefs', 'update', 'uf2', 'hex']
+/** Roles the browser writes to an ESP32, each at its own offset, after a full erase. */
+export const ESP32_WRITE_ROLES: readonly Ef27Role[] = ['factory', 'littlefs']
+
 export interface Ef27File {
-  /** esp32: 'factory' (written at offset with a full erase); nrf52: 'uf2' (drag-and-drop). */
-  role: 'factory' | 'uf2'
+  /**
+   * esp32: 'factory' (bootloader + partitions + app, offset 0) and 'littlefs' (filesystem image at the
+   * spiffs offset) are written by the browser installer after a full erase, as upstream's clean install
+   * does; 'update' is the app-only image (OTA / update keeping settings), listed with its hash but
+   * never written by the EF installer.
+   * nrf52: 'uf2' (drag-and-drop, the only file offered); 'hex' is listed for SWD/nrfutil users only.
+   */
+  role: Ef27Role
   path: string // relative to EF_BASE_URL
   sha256: string
   size: number
@@ -51,8 +62,15 @@ export function validateManifest(m: unknown): Ef27Manifest {
       if (!files.length) throw new Error(`${b.id}/${target}: no files`)
       for (const f of files) {
         if (!/^[0-9a-f]{64}$/.test(f.sha256)) throw new Error(`${b.id}/${target}: bad sha256`)
+        if (!EF27_ROLES.includes(f.role)) throw new Error(`${b.id}/${target}: unknown role ${String(f.role)}`)
+        if (ESP32_WRITE_ROLES.includes(f.role) && !(Number.isInteger(f.offset) && f.offset! >= 0)) {
+          throw new Error(`${b.id}/${target}: ${f.role} needs an offset`)
+        }
         resolveFileUrl(f.path)
       }
+      const factories = files.filter(f => f.role === 'factory').length
+      const uf2s = files.filter(f => f.role === 'uf2').length
+      if (factories + uf2s !== 1) throw new Error(`${b.id}/${target}: needs exactly one factory or uf2 file`)
     }
   }
   return man

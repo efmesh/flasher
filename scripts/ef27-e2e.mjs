@@ -16,7 +16,7 @@ const shots = join(root, 'docs/screenshots')
 mkdirSync(shots, { recursive: true })
 const ORIGIN = 'http://localhost:4327'
 const manifest = JSON.parse(readFileSync(join(root, 'ef27-manifest.json'), 'utf8'))
-const ALLOW = ['heltec-v3', 'heltec-v4', 'tbeam', 'tbeam-s3-core', 'station-g2', 'rak4631', 'rak_wismesh_pocket', 'rak_wismeshtag', 't-echo', 'tracker-t1000-e']
+const ALLOW = ['heltec-v3', 'heltec-v4', 'tbeam', 'tbeam-s3-core', 'station-g2', 'rak4631', 'rak_wismesh_pocket', 'rak_wismeshtag', 't-echo', 'tracker-t1000-e', 'heltec-wireless-tracker', 't-deck', 'heltec-mesh-node-t114', 'seeed_xiao_nrf52840_kit', 'seeed_mesh_tracker_X1', 'rak3401-1watt', 'station-g3']
 
 const server = spawn(process.execPath, [join(root, 'scripts/ef27-serve.mjs')], { stdio: ['ignore', 'pipe', 'ignore'] })
 await new Promise(r => server.stdout.once('data', r))
@@ -63,7 +63,7 @@ async function newPage(viewport, opts = {}) {
   await page.waitForSelector('[data-testid=device-option]')
   return page
 }
-const fileFor = (build, target) => manifest.builds.find(b => b.id === build).targets[target][0]
+const fileFor = (build, target) => manifest.builds.find(b => b.id === build).targets[target].find(f => f.role === 'factory' || f.role === 'uf2')
 const tamper = (path) => { const b = readFileSync(join(root, 'ef27-local', path)); b[100] ^= 0xFF; return b }
 const serialCalls = page => page.evaluate(() => window.__serialCalls)
 
@@ -71,7 +71,7 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
 {
   const page = await newPage({ width: 1280, height: 900 })
   const targets = await page.$$eval('[data-testid=device-option]', els => els.map(e => e.dataset.target))
-  check('allowlist only (10 EF devices, nothing else)', JSON.stringify(targets) === JSON.stringify(ALLOW), targets.join(','))
+  check(`allowlist only (${ALLOW.length} EF devices, nothing else)`, JSON.stringify(targets) === JSON.stringify(ALLOW), targets.join(','))
   await page.screenshot({ path: join(shots, 'desktop-1-devices.png'), fullPage: true })
 
   await page.click('[data-target=heltec-v3]')
@@ -109,6 +109,17 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
   check('ESP32 hash mismatch -> no "next" step offered', await page.$('[data-testid=next-setup]') === null)
   await page.screenshot({ path: join(shots, 'desktop-3-esp32-hash-mismatch.png'), fullPage: true })
   check('no console errors (mismatch path)', page.errors.length === 0, page.errors.join(' | '))
+  await page.context().close()
+}
+{
+  // ESP32 filesystem image (written after the factory image) is hash-checked too.
+  const page = await newPage({ width: 1280, height: 900 })
+  const fs = manifest.builds.find(b => b.id === 'ef27').targets['heltec-v3'].find(f => f.role === 'littlefs')
+  await page.route(`**/flash/ef27/${fs.path}`, r => r.fulfill({ status: 200, body: tamper(fs.path), contentType: 'application/octet-stream' }))
+  await page.click('[data-target=heltec-v3]')
+  await page.click('[data-testid=esp32-install]')
+  await page.waitForSelector('[data-testid=integrity-refusal]')
+  check('ESP32 littlefs mismatch -> refusal, serial chooser never requested', await serialCalls(page) === 0)
   await page.context().close()
 }
 {

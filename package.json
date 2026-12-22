@@ -17,7 +17,7 @@
     "survey:devices": "node scripts/require-modern-node.mjs && node scripts/gen-device-options.ts",
     "survey:schema": "node scripts/require-modern-node.mjs && node scripts/gen-appsscript-schema.ts",
     "survey:generate": "npm run survey:devices && npm run survey:schema",
-    "ef27:fixtures": "node scripts/ef27-fixtures.mjs",
+    "ef27:fixtures": "node scripts/ef27-fixtures.mjs --ef-dist \"$EF_DIST\"",
     "ef27:build": "EF_BASE_URL=http://localhost:4327/flash/ef27 nuxt generate",
     "ef27:serve": "node scripts/ef27-serve.mjs",
     "ef27:test": "vitest run utils/ef27",
