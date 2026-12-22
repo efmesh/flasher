@@ -38,15 +38,21 @@
         <img src="/img/ef27/uf2-drag.svg" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
       </li>
     </ol>
-    <p class="ef-muted">
-      Used this node before? EF settings load on first start after a reset; the setup page checks them and fixes anything left over.
-    </p>
+    <fieldset class="ef-reuse" data-testid="uf2-reuse">
+      <legend>Has this node been used before?</legend>
+      <p class="ef-muted">
+        This kind of node keeps its old settings when you drag new firmware on. The EF settings only load on a
+        brand-new node or after a factory reset, so old channels (and their position settings) stay as they were.
+      </p>
+      <label><input v-model="reuse" type="radio" value="new" data-testid="uf2-reuse-new"> New, never set up</label>
+      <label><input v-model="reuse" type="radio" value="used" data-testid="uf2-reuse-used"> Used before (2026, or any other settings)</label>
+    </fieldset>
     <button
       type="button"
       class="ef-btn"
-      :disabled="state !== 'saved'"
+      :disabled="state !== 'saved' || !reuse"
       data-testid="uf2-done"
-      @click="$emit('done')"
+      @click="$emit('done', reuse === 'used')"
     >
       Done, it restarted
     </button>
@@ -61,9 +67,10 @@ import { fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/m
 import { IntegrityError } from '~/utils/ef27/verify'
 
 const props = defineProps<{ device: EfDevice, build: Ef27Build, file: Ef27File }>()
-defineEmits<{ done: [] }>()
+defineEmits<{ done: [usedBefore: boolean] }>()
 
 const state = ref<'idle' | 'verifying' | 'saved' | 'refused' | 'error'>('idle')
+const reuse = ref<'new' | 'used' | null>(null)
 const errorText = ref('')
 const integrityError = ref<IntegrityError | null>(null)
 const fileName = computed(() => props.file.path.split('/').pop()!)
