@@ -1,0 +1,99 @@
+<template>
+  <div class="ef-uf2">
+    <ol class="ef-guide">
+      <li data-testid="uf2-step-download">
+        <h3>Get the file</h3>
+        <p>We check its fingerprint in this browser before saving it.</p>
+        <button
+          type="button"
+          class="ef-btn ef-btn-primary"
+          :disabled="state === 'verifying'"
+          data-testid="uf2-download"
+          @click="download"
+        >
+          {{ state === 'verifying' ? 'Checking...' : `Download ${build.title}` }}
+        </button>
+        <p v-if="state === 'saved'" class="ef-ok" data-testid="integrity-ok">
+          Fingerprint matches. Saved <code>{{ fileName }}</code> to your Downloads.
+        </p>
+        <IntegrityRefusal v-if="integrityError" :error="integrityError" action="saved" />
+        <div v-else-if="errorText" class="ef-alert ef-alert-bad" role="alert" data-testid="flash-error">{{ errorText }}</div>
+      </li>
+      <li>
+        <h3>Put the node in install mode</h3>
+        <p>Plug the {{ device.name }} into your computer. {{ device.uf2!.enterBootloader }}</p>
+        <img src="/img/ef27/uf2-bootloader.svg" alt="Placeholder: photo of the reset button on this node" class="ef-photo">
+      </li>
+      <li>
+        <h3>Find the drive</h3>
+        <p>A drive called <strong>{{ device.uf2!.driveName }}</strong> appears on your computer, like a USB stick.</p>
+        <img src="/img/ef27/uf2-drive.svg" alt="Placeholder: screenshot of the node's drive in Finder and Explorer" class="ef-photo">
+      </li>
+      <li>
+        <h3>Drag the file onto the drive</h3>
+        <p>
+          Drag <code>{{ fileName }}</code> onto <strong>{{ device.uf2!.driveName }}</strong>. The drive disappears and the
+          node restarts by itself. A "disk not ejected properly" warning is normal.
+        </p>
+        <img src="/img/ef27/uf2-drag.svg" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
+      </li>
+    </ol>
+    <p class="ef-muted">
+      Used this node before? EF settings load on first start after a reset; the setup page checks them and fixes anything left over.
+    </p>
+    <button
+      type="button"
+      class="ef-btn"
+      :disabled="state !== 'saved'"
+      data-testid="uf2-done"
+      @click="$emit('done')"
+    >
+      Done, it restarted
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import IntegrityRefusal from './IntegrityRefusal.vue'
+import type { EfDevice } from '~/utils/ef27/allowlist'
+import { fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/manifest'
+import { IntegrityError } from '~/utils/ef27/verify'
+
+const props = defineProps<{ device: EfDevice, build: Ef27Build, file: Ef27File }>()
+defineEmits<{ done: [] }>()
+
+const state = ref<'idle' | 'verifying' | 'saved' | 'refused' | 'error'>('idle')
+const errorText = ref('')
+const integrityError = ref<IntegrityError | null>(null)
+const fileName = computed(() => props.file.path.split('/').pop()!)
+
+async function download() {
+  integrityError.value = null
+  errorText.value = ''
+  state.value = 'verifying'
+  try {
+    if (props.file.role !== 'uf2') throw new Error(`Unexpected file ${props.file.path} for a drag-and-drop node`)
+    const bytes = await fetchVerifiedFile(props.file)
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fileName.value
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 30_000)
+    state.value = 'saved'
+  }
+  catch (e) {
+    if (e instanceof IntegrityError) {
+      integrityError.value = e
+      state.value = 'refused'
+    }
+    else {
+      errorText.value = (e as Error).message
+      state.value = 'error'
+    }
+  }
+}
+</script>

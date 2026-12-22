@@ -1,3 +1,34 @@
+# EF Mesh Flasher, M-Powered (branch `ef27`)
+
+**Modified version.** This branch is a modified copy of the Meshtastic Web Flasher
+(meshtastic/web-flasher, GPL-3.0), changed by the EF Mesh project starting 2026-12-22.
+It is distributed under the same GNU GPL v3.0 (see `LICENSE`). Upstream history is kept.
+
+What changed (all in this branch):
+- New EF flow in `app.vue` + `components/ef27/`: device allowlist (`utils/ef27/allowlist.ts`),
+  frozen firmware choice from `ef27-manifest.json` (EF build preselected, official unmodified build offered),
+  ESP32 install in the browser (esptool-js), guided UF2 drag for nRF52, then "Next: set up for EF" -> `/setup`.
+- Every file is sha256-checked in the browser before anything is flashed or saved (`utils/ef27/verify.ts`);
+  the manifest itself is pinned by hash at build time.
+- Removed: analytics/RUM/cookie plugins, remote fonts, PWA, i18n, the api.meshtastic.org proxy.
+  The only runtime origin is `EF_BASE_URL` (placeholder `https://ef-origin-placeholder.invalid/...`), enforced by a CSP.
+
+Local prototype:
+```bash
+npm install
+npm run ef27:fixtures   # placeholder firmware files + manifest hashes (NOT firmware)
+npm run ef27:test       # unit tests
+npm run ef27:build      # nuxt generate with EF_BASE_URL=http://localhost:4327/flash/ef27
+npm run ef27:e2e        # headless checks + screenshots in docs/screenshots/ (no hardware: Web Serial is stubbed)
+```
+
+Meshtastic® is a registered trademark of Meshtastic LLC. EF Mesh is a community project and is not
+affiliated with or endorsed by the Meshtastic project.
+
+---
+
+## Upstream README
+
 [![Vercel](https://img.shields.io/static/v1?label=Powered%20by&message=Vercel&style=flat&logo=vercel&color=000000)](https://vercel.com?utm_source=meshtastic&utm_campaign=oss)
 [![CLA assistant](https://cla-assistant.io/readme/badge/meshtastic/web-flasher)](https://cla-assistant.io/meshtastic/web-flasher)
 

@@ -1,0 +1,76 @@
+/* EF Mesh Flasher (ef27): EF palette = deep purple + light green, as on efmesh.com. No remote fonts. */
+:root {
+  color-scheme: light dark;
+  --ef-purple: #5e35b1;
+  --ef-purple-dark: #311b92;
+  --ef-green: #8bc34a;
+  --ef-bg: #faf8ff;
+  --ef-card: #ffffff;
+  --ef-text: #1d1730;
+  --ef-muted: #5d5873;
+  --ef-border: #ddd6f0;
+  --ef-bad: #b3261e;
+  --ef-ok: #2e7d32;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ef-bg: #14101f;
+    --ef-card: #1e1830;
+    --ef-text: #ece8f6;
+    --ef-muted: #b3abc9;
+    --ef-border: #3a3156;
+    --ef-bad: #ff8a80;
+    --ef-ok: #a5d6a7;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ef-bg); color: var(--ef-text); }
+a { color: var(--ef-purple); }
+@media (prefers-color-scheme: dark) { a { color: #b39ddb; } }
+.ef-app { max-width: 880px; margin: 0 auto; padding: 1rem; }
+.ef-header { display: flex; gap: .9rem; align-items: center; padding: .5rem 0 1rem; border-bottom: 3px solid var(--ef-green); }
+.ef-header h1 { margin: 0; font-size: 1.6rem; }
+.ef-logo { flex: none; }
+.ef-tag { font-size: .8rem; font-weight: 600; background: var(--ef-purple); color: #fff; padding: .1rem .5rem; border-radius: 999px; vertical-align: middle; }
+.ef-sub { margin: .2rem 0 0; color: var(--ef-muted); }
+.ef-step { background: var(--ef-card); border: 1px solid var(--ef-border); border-radius: 14px; padding: 1rem 1.1rem; margin: 1rem 0; }
+.ef-step h2 { margin: 0 0 .8rem; font-size: 1.2rem; display: flex; align-items: center; gap: .5rem; }
+.ef-num { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--ef-purple); color: #fff; font-size: 1rem; }
+.ef-step-next { border-color: var(--ef-green); border-width: 2px; }
+.ef-muted { color: var(--ef-muted); font-size: .92rem; }
+.ef-devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
+.ef-device { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem .5rem; border: 2px solid var(--ef-border); border-radius: 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: center; min-height: 44px; }
+.ef-device img { width: 84px; height: 84px; object-fit: contain; }
+.ef-device.is-selected { border-color: var(--ef-purple); background: color-mix(in srgb, var(--ef-purple) 10%, transparent); }
+.ef-device-name { font-weight: 600; font-size: .95rem; }
+.ef-device-arch { font-size: .78rem; color: var(--ef-muted); }
+.ef-builds { display: grid; gap: .6rem; }
+.ef-build { display: flex; gap: .7rem; align-items: flex-start; padding: .8rem; border: 2px solid var(--ef-border); border-radius: 12px; cursor: pointer; }
+.ef-build.is-selected { border-color: var(--ef-purple); }
+.ef-build input { margin-top: .3rem; width: 1.1rem; height: 1.1rem; accent-color: var(--ef-purple); }
+.ef-build > span { display: flex; flex-direction: column; gap: .15rem; }
+.ef-badge { align-self: flex-start; font-size: .75rem; font-weight: 700; background: var(--ef-green); color: #1b2a0a; padding: 0 .5rem; border-radius: 999px; }
+.ef-version { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; color: var(--ef-muted); }
+.ef-build-summary { font-size: .92rem; }
+.ef-btn { display: inline-block; font: inherit; font-weight: 600; padding: .65rem 1.2rem; border-radius: 10px; border: 2px solid var(--ef-purple); background: transparent; color: var(--ef-purple); cursor: pointer; text-decoration: none; min-height: 44px; }
+.ef-btn-primary { background: var(--ef-purple); color: #fff; }
+.ef-btn-big { font-size: 1.15rem; padding: .8rem 1.6rem; }
+.ef-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ef-list { padding-left: 1.2rem; }
+.ef-guide { list-style: none; counter-reset: g; padding: 0; display: grid; gap: 1rem; }
+.ef-guide > li { counter-increment: g; border-left: 3px solid var(--ef-green); padding-left: .9rem; }
+.ef-guide h3 { margin: 0 0 .3rem; font-size: 1.02rem; }
+.ef-guide h3::before { content: counter(g) ". "; color: var(--ef-purple); }
+.ef-photo { width: 100%; max-width: 420px; border-radius: 10px; border: 1px solid var(--ef-border); }
+.ef-alert { border: 1px solid var(--ef-border); border-radius: 10px; padding: .7rem .9rem; margin: .8rem 0; }
+.ef-alert p { margin: .3rem 0; }
+.ef-alert-bad { border-color: var(--ef-bad); color: var(--ef-bad); background: color-mix(in srgb, var(--ef-bad) 8%, transparent); }
+.ef-hash { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; word-break: break-all; }
+.ef-ok { color: var(--ef-ok); font-weight: 600; }
+.ef-progress { height: 10px; background: var(--ef-border); border-radius: 999px; overflow: hidden; }
+.ef-progress > div { height: 100%; background: var(--ef-green); }
+.ef-log pre { max-height: 200px; overflow: auto; font-size: .75rem; }
+.ef-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--ef-border); color: var(--ef-muted); font-size: .85rem; }
+code { word-break: break-all; }

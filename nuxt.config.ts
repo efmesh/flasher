@@ -1,257 +1,78 @@
-// nuxt.config.ts
-import { readdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+// nuxt.config.ts — EF Mesh Flasher (ef27 branch of a GPL-3.0 fork of meshtastic/web-flasher)
+//
+// Changes from upstream for EF Mesh 2027 (Phase 4 prototype):
+//  - no analytics, RUM, cookie banner, remote fonts, PWA or i18n modules;
+//  - no api.meshtastic.org proxy: the only runtime origin is EF_BASE_URL;
+//  - the ef27 manifest's sha256 is pinned into the build (EF_MANIFEST_SHA256);
+//  - a Content-Security-Policy limits connect-src to 'self' + EF_BASE_URL.
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { defineNuxtConfig } from 'nuxt/config'
-import { inlineClassStyles } from './utils/svgInlineStyles'
 
-// Origin the built app's `api/...` calls resolve to, and the default target of the
-// dev proxy below — so one variable moves the whole app between API deployments.
-// api.meshtastic.org is the Cloudflare Worker rewrite of api.meshtastic.org;
-// API_ORIGIN=https://api.meshtastic.org rolls back to the Railway server.
-const apiOrigin = process.env.API_ORIGIN || 'https://api.meshtastic.org'
+// Placeholder for our own future origin. `.invalid` can never resolve, so a build
+// that forgot to set EF_BASE_URL fails closed instead of fetching from somewhere else.
+const EF_BASE_URL_PLACEHOLDER = 'https://ef-origin-placeholder.invalid/flash/ef27'
+const efBaseUrl = (process.env.EF_BASE_URL || EF_BASE_URL_PLACEHOLDER).replace(/\/+$/, '')
+const efOrigin = new URL(efBaseUrl).origin
+const efSetupUrl = process.env.EF_SETUP_URL || '/setup'
+
+// Pin the frozen manifest: the app refuses a served manifest whose bytes differ.
+const manifestBytes = readFileSync(new URL('./ef27-manifest.json', import.meta.url))
+const efManifestSha256 = createHash('sha256').update(manifestBytes).digest('hex')
+
+const csp = [
+  `default-src 'self'`,
+  `connect-src 'self' ${efOrigin}`,
+  `img-src 'self' data: blob:`,
+  `style-src 'self' 'unsafe-inline'`,
+  // Nuxt's generated index inlines its config bootstrap.
+  `script-src 'self' 'unsafe-inline'`,
+  `font-src 'self'`,
+  `object-src 'none'`,
+  `base-uri 'self'`,
+  // frame-ancestors only works as an HTTP header: set it on the host at deploy.
+].join('; ')
 
 const ignoredDevWatchPaths = [
   '**/.claude/**',
   '**/.git/**',
   '**/.nuxt/**',
   '**/.output/**',
-  '**/.playwright-mcp/**',
+  '**/ef27-local/**',
   '**/test-results/**',
 ]
 
 export default defineNuxtConfig({
-
-  modules: ['@pinia/nuxt', '@vite-pwa/nuxt', '@nuxtjs/i18n', '@nuxt/eslint'],
-  hooks: {
-    // The apps draw device SVGs with Skia, which ignores <style>; mirror class rules onto
-    // every deployed copy so a new image is served correctly even if nobody ran the script.
-    'nitro:build:public-assets': async (nitro) => {
-      const dir = join(nitro.options.output.publicDir, 'img', 'devices')
-      const names = await readdir(dir).catch(() => [] as string[])
-      for (const name of names.filter(f => f.endsWith('.svg'))) {
-        const path = join(dir, name)
-        const before = await readFile(path, 'utf8')
-        try {
-          const after = inlineClassStyles(before)
-          if (after !== before) await writeFile(path, after)
-        }
-        catch (error) {
-          console.warn(`[device svgs] ${name} served as-is: ${(error as Error).message}`)
-        }
-      }
-    },
-  },
-
+  modules: ['@pinia/nuxt'],
   ssr: false,
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   app: {
     head: {
-      script: process.env.COOKIEYES_CLIENT_ID
-        ? [
-            {
-              src: `https://cdn-cookieyes.com/client_data/${process.env.COOKIEYES_CLIENT_ID}/script.js`,
-              async: true,
-            },
-          ]
-        : [],
+      title: 'EF Mesh Flasher, M-Powered',
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'description', content: 'Install EF Mesh firmware on your node for Electric Forest 2027.' },
+        { 'http-equiv': 'Content-Security-Policy', 'content': csp },
+        { name: 'referrer', content: 'no-referrer' },
+      ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/img/ef27/favicon.svg' }],
     },
   },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/ef27.css'],
 
-  runtimeConfig: {
-    public: {
-      datadogApplicationId: process.env.DATADOG_APPLICATION_ID || '',
-      datadogClientToken: process.env.DATADOG_CLIENT_TOKEN || '',
-      datadogEnv: process.env.NODE_ENV || 'production',
-      cookieyesClientId: process.env.COOKIEYES_CLIENT_ID || '',
-      // Alphanaut feedback tool (2.8 bug reporter). Empty URL = feature disabled.
-      feedbackWebhookUrl: process.env.FEEDBACK_WEBHOOK_URL || '',
-      // NOTE: public runtime config ships in the browser bundle, so this token is
-      // intentionally NOT a secret — it is only a best-effort speed-bump against
-      // low-effort bots hitting the "Anyone"-access Apps Script endpoint. This is
-      // an SPA (ssr: false) with no server runtime to proxy through; real controls
-      // are the Apps Script's required-field validation, size caps, and kill switch.
-      feedbackToken: process.env.FEEDBACK_TOKEN || '',
-      // DEF CON 34 post-event survey. Empty URL = feature disabled, same
-      // convention as the feedback tool above. The Turnstile SITE key is public
-      // by design; its secret lives only in the Apps Script project.
-      surveyWebhookUrl: process.env.SURVEY_WEBHOOK_URL || '',
-      turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
-    },
-  },
   ignore: ignoredDevWatchPaths,
-
-  routeRules: {
-    // prerender index route by default
-    '/': { prerender: true },
-  },
-
-  watchers: {
-    chokidar: {
-      ignored: ignoredDevWatchPaths,
-    },
-  },
-
+  routeRules: { '/': { prerender: true } },
+  watchers: { chokidar: { ignored: ignoredDevWatchPaths } },
   compatibilityDate: '2024-09-03',
 
   vite: {
-    plugins: [],
-    // Vite statically replaces `process.env.NODE_ENV` and nothing else; in the
-    // browser `process.env` is an empty unenv shim. Inline the API origin the
-    // same way so stores/store.ts reads a real value client-side.
     define: {
-      'process.env.API_ORIGIN': JSON.stringify(apiOrigin),
+      'process.env.EF_BASE_URL': JSON.stringify(efBaseUrl),
+      'process.env.EF_SETUP_URL': JSON.stringify(efSetupUrl),
+      'process.env.EF_MANIFEST_SHA256': JSON.stringify(efManifestSha256),
     },
-    // xz-decompress is a UMD bundle (with inlined WASM). Pre-bundle it so esbuild
-    // takes its CommonJS branch; served raw, its UMD global path dereferences an
-    // undefined `this` in ESM context and throws.
-    optimizeDeps: {
-      include: ['xz-decompress'],
-    },
-    server: {
-      watch: {
-        ignored: ignoredDevWatchPaths,
-      },
-      hmr: {
-        overlay: true, // Enable HMR overlay for errors
-      },
-      proxy: {
-        '^/api/.*': {
-          // Follows API_ORIGIN by default; point at a local API instance with
-          // e.g. API_PROXY_TARGET=http://localhost:4000 pnpm dev
-          target: process.env.API_PROXY_TARGET ?? apiOrigin,
-          changeOrigin: true,
-          followRedirects: true,
-          rewrite: path => path.replace(/^\/api/, ''),
-          secure: false,
-          headers: {
-            Accept: 'application/octet-stream',
-            Origin: 'https://flash.meshtastic.org',
-            Referer: 'https://flash.meshtastic.org/',
-          },
-        },
-      },
-    },
-  },
-
-  postcss: {
-    plugins: {
-      tailwindcss: {},
-      autoprefixer: {},
-    },
-  },
-  eslint: {
-    config: {
-      stylistic: true,
-      typescript: true,
-    },
-  },
-  i18n: {
-    locales: [
-      {
-        code: 'en',
-        name: 'English',
-        file: 'en.json',
-      },
-      {
-        code: 'bg',
-        name: 'Български',
-        file: 'bg.json',
-      },
-      {
-        code: 'cs',
-        name: 'Čeština',
-        file: 'cs.json',
-      },
-      {
-        code: 'de',
-        name: 'Deutsch',
-        file: 'de.json',
-      },
-      {
-        code: 'es',
-        name: 'Español',
-        file: 'es.json',
-      },
-      {
-        code: 'fi',
-        name: 'Suomi',
-        file: 'fi.json',
-      },
-      {
-        code: 'fr',
-        name: 'Français',
-        file: 'fr.json',
-      },
-      {
-        code: 'it',
-        name: 'Italiano',
-        file: 'it.json',
-      },
-      {
-        code: 'ja',
-        name: '日本語',
-        file: 'ja.json',
-      },
-      {
-        code: 'nl',
-        name: 'Nederlands',
-        file: 'nl.json',
-      },
-      {
-        code: 'pt',
-        name: 'Português',
-        file: 'pt.json',
-      },
-      {
-        code: 'pl',
-        name: 'Polski',
-        file: 'pl.json',
-      },
-      {
-        code: 'ru',
-        name: 'Русский',
-        file: 'ru.json',
-      },
-      {
-        code: 'sv',
-        name: 'Svenska',
-        file: 'sv.json',
-      },
-      {
-        code: 'uk',
-        name: 'Українська',
-        file: 'uk.json',
-      },
-      {
-        code: 'tr',
-        name: 'Türkçe',
-        file: 'tr.json',
-      },
-      {
-        code: 'zh-Hans',
-        name: '简体中文',
-        file: 'zh-Hans.json',
-      },
-      {
-        code: 'zh-Hant',
-        name: '繁體中文',
-        file: 'zh-Hant.json',
-      },
-    ],
-    defaultLocale: 'en',
-    langDir: 'locales/',
-    strategy: 'no_prefix',
-    vueI18n: '../i18n.config.ts',
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'i18n_lang',
-      redirectOn: 'root',
-    },
-  },
-
-  pwa: {
-    /* PWA options */
+    server: { watch: { ignored: ignoredDevWatchPaths } },
   },
 })
