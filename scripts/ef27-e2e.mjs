@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PW = process.env.PLAYWRIGHT_PATH || '/Users/openclaw/code/beta-sonoran-all/node_modules/playwright/index.js'
+const PW = process.env.PLAYWRIGHT_PATH || `${process.env.HOME}/code/beta-sonoran-all/node_modules/playwright/index.js`
 const pw = await import(PW)
 const { chromium } = pw.chromium ? pw : pw.default
 const root = fileURLToPath(new URL('..', import.meta.url))

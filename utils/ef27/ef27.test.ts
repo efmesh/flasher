@@ -25,7 +25,7 @@ describe('allowlist', () => {
     for (const d of EF_DEVICES) expect(Boolean(d.uf2)).toBe(d.arch === 'nrf52')
   })
   it('UF2 drive names are the bootloaders\' volume labels, not the firmware USB names', () => {
-    // Sources: efmesh-next UF2-NAMES research (vendor docs + nRF52_Bootloader board.h), 2026-12-22.
+    // Sources: UF2 drive-name research (vendor docs + nRF52_Bootloader board.h), 2026-12-22.
     const want: Record<string, string[]> = {
       'rak4631': ['RAK4631'],
       'rak_wismesh_pocket': ['RAK4631'],
