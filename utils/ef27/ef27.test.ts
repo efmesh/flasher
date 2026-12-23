@@ -24,6 +24,28 @@ describe('allowlist', () => {
   it('nRF52 boards have UF2 steps and ESP32 boards do not', () => {
     for (const d of EF_DEVICES) expect(Boolean(d.uf2)).toBe(d.arch === 'nrf52')
   })
+  it('UF2 drive names are the bootloaders\' volume labels, not the firmware USB names', () => {
+    // Sources: efmesh-next UF2-NAMES research (vendor docs + nRF52_Bootloader board.h), 2026-12-22.
+    const want: Record<string, string[]> = {
+      'rak4631': ['RAK4631'],
+      'rak_wismesh_pocket': ['RAK4631'],
+      'rak_wismeshtag': ['RAK4631'],
+      't-echo': ['TECHOBOOT', 'T-Echo'],
+      'tracker-t1000-e': ['T1000-E'],
+      'heltec-mesh-node-t114': ['HT-n5262'],
+      'seeed_xiao_nrf52840_kit': ['XIAO-SENSE', 'XIAO-BOOT'],
+      'seeed_mesh_tracker_X1': ['X1'],
+      'rak3401-1watt': ['RAK4631', 'RAK3401'],
+    }
+    const nrf = EF_DEVICES.filter(d => d.arch === 'nrf52')
+    expect(nrf.map(d => d.target).sort()).toEqual(Object.keys(want).sort())
+    for (const d of nrf) expect(d.uf2!.driveNames, d.target).toEqual(want[d.target])
+    const byTarget = (t: string) => EF_DEVICES.find(d => d.target === t)!.uf2!.enterBootloader
+    expect(byTarget('seeed_mesh_tracker_X1')).not.toMatch(/twice/) // no reset button
+    expect(byTarget('seeed_mesh_tracker_X1')).toMatch(/white light/)
+    expect(byTarget('rak_wismeshtag')).toMatch(/back button on top/)
+    expect(byTarget('rak_wismeshtag')).not.toMatch(/reset/)
+  })
   it('throws on an unknown target', () => {
     expect(() => buildEfDevices((hardwareList as any[]).filter(r => r.platformioTarget !== 'heltec-v3'))).toThrow(/heltec-v3/)
   })
