@@ -26,13 +26,16 @@
       </li>
       <li>
         <h3>Find the drive</h3>
-        <p>A drive called <strong>{{ device.uf2!.driveName }}</strong> appears on your computer, like a USB stick.</p>
+        <p data-testid="uf2-drive-name">
+          A drive called <template v-for="(n, i) in driveNames" :key="n"><template v-if="i"> or </template><strong>{{ n }}</strong></template>
+          appears on your computer, like a USB stick.
+        </p>
         <img :src="pub('img/ef27/uf2-drive.svg')" alt="Placeholder: screenshot of the node's drive in Finder and Explorer" class="ef-photo">
       </li>
       <li>
         <h3>Drag the file onto the drive</h3>
         <p>
-          Drag <code>{{ fileName }}</code> onto <strong>{{ device.uf2!.driveName }}</strong>. The drive disappears and the
+          Drag <code>{{ fileName }}</code> onto that drive. The drive disappears and the
           node restarts by itself. A "disk not ejected properly" warning is normal.
         </p>
         <img :src="pub('img/ef27/uf2-drag.svg')" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
@@ -75,6 +78,7 @@ const reuse = ref<'new' | 'used' | null>(null)
 const errorText = ref('')
 const integrityError = ref<IntegrityError | null>(null)
 const fileName = computed(() => props.file.path.split('/').pop()!)
+const driveNames = computed(() => props.device.uf2!.driveNames)
 
 async function download() {
   integrityError.value = null
