@@ -59,7 +59,7 @@ async function newPage(viewport, opts = {}) {
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()) })
   page.on('pageerror', e => page.errors.push(String(e)))
   page.on('request', (r) => { if (!r.url().startsWith(ORIGIN) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) page.foreign.push(r.url()) })
-  await page.goto(`${ORIGIN}/`)
+  await page.goto(`${ORIGIN}/${opts.query || ''}`)
   await page.waitForSelector('[data-testid=device-option]')
   return page
 }
@@ -148,7 +148,8 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
   check('no requests outside our origin (nRF52 path)', page.foreign.length === 0, page.foreign.join(','))
   await page.click('[data-testid=next-setup]')
   await page.waitForURL(`${ORIGIN}/setup`)
-  check('Next lands on the local setup tool', (await page.title()).includes('EF Mesh setup'))
+  // efmesh-setup's wizard (12-22) retitled its page "EF Mesh: start here"; older builds say "EF Mesh setup".
+  check('Next lands on the local setup tool', /^EF Mesh(: start here| setup)/.test(await page.title()), await page.title())
   await page.context().close()
 }
 {
@@ -178,6 +179,23 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
   await page.waitForSelector('[data-testid=manifest-error]')
   check('tampered manifest -> refused, no builds offered', (await page.$$('[data-testid=build-option]')).length === 0)
   await ctx.close()
+}
+
+{
+  // A link from the /setup wizard preselects the device it names; anything outside the EF list is ignored.
+  const page = await newPage({ width: 1280, height: 900 }, { query: '?device=seeed_mesh_tracker_X1' })
+  await page.waitForSelector('[data-testid=uf2-download]')
+  const picked = await page.$$eval('[data-testid=device-option][aria-checked=true]', els => els.map(e => e.dataset.target))
+  check('?device=<EF env> preselects that device and opens its install guide', JSON.stringify(picked) === '["seeed_mesh_tracker_X1"]', picked.join(','))
+  check('?device= guide names the X1 drive', (await page.textContent('[data-testid=uf2-drive-name]')).includes('X1'))
+  await page.context().close()
+  for (const q of ['?device=tlora-v2-1-1_6', '?device=heltec-v3-tft', '?device=%3Cscript%3E']) {
+    const p2 = await newPage({ width: 1280, height: 900 }, { query: q })
+    const none = await p2.$$eval('[data-testid=device-option][aria-checked=true]', els => els.length)
+    check(`${q} (not on the EF list) is ignored: nothing preselected`, none === 0 && await p2.$('[data-testid=step-firmware]') === null)
+    check(`no console errors (${q})`, p2.errors.length === 0, p2.errors.join(' | '))
+    await p2.context().close()
+  }
 }
 
 // ---------- mobile ----------
