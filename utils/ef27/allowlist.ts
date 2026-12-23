@@ -120,3 +120,14 @@ export function buildEfDevices(rows: HardwareRow[] = hardwareList as HardwareRow
 }
 
 export const EF_DEVICES: EfDevice[] = buildEfDevices()
+
+/**
+ * The device a link into the flasher names with `?device=<env>` (the /setup wizard sends the PlatformIO env).
+ * Only our allowlisted targets are accepted (case-insensitive); anything else is ignored and the person picks.
+ */
+export function efDeviceFromQuery(search: string, devices: EfDevice[] = EF_DEVICES): EfDevice | null {
+  const raw = new URLSearchParams(search).get('device')?.trim()
+  if (!raw || raw.length > 64) return null
+  const want = raw.toLowerCase()
+  return devices.find(d => d.target.toLowerCase() === want) ?? null
+}

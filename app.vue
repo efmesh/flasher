@@ -69,7 +69,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { EF_DEVICES } from '~/utils/ef27/allowlist'
+import { EF_DEVICES, efDeviceFromQuery } from '~/utils/ef27/allowlist'
 import { EF_SETUP_URL, pub } from '~/utils/ef27/config'
 import { loadManifest, orderedBuilds, type Ef27Manifest } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'
@@ -109,6 +109,9 @@ watch([deviceTarget, buildId], () => {
 })
 
 onMounted(async () => {
+  // A link from /setup (`?device=<env>`) preselects that node; ids outside the EF list are ignored.
+  const linked = efDeviceFromQuery(window.location.search)
+  if (linked && !deviceTarget.value) deviceTarget.value = linked.target
   try {
     manifest.value = await loadManifest()
     manifestState.value = 'ready'

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import hardwareList from '../../public/data/hardware-list.json'
-import { EF_ALLOWLIST, EF_DEVICES, buildEfDevices } from './allowlist'
+import { EF_ALLOWLIST, EF_DEVICES, buildEfDevices, efDeviceFromQuery } from './allowlist'
 import { fetchVerifiedFile, loadManifest, orderedBuilds, resolveFileUrl, validateManifest, type Ef27File } from './manifest'
 import { IntegrityError, sha256Hex, verifySha256 } from './verify'
 
@@ -45,6 +45,13 @@ describe('allowlist', () => {
     expect(byTarget('seeed_mesh_tracker_X1')).toMatch(/white light/)
     expect(byTarget('rak_wismeshtag')).toMatch(/back button on top/)
     expect(byTarget('rak_wismeshtag')).not.toMatch(/reset/)
+  })
+  it('?device= preselects only allowlisted EF targets', () => {
+    for (const d of EF_DEVICES) expect(efDeviceFromQuery(`?device=${encodeURIComponent(d.target)}`)?.target).toBe(d.target)
+    expect(efDeviceFromQuery('?device=SEEED_MESH_TRACKER_X1')?.target).toBe('seeed_mesh_tracker_X1')
+    expect(efDeviceFromQuery('?device=%20t-echo%20')?.target).toBe('t-echo')
+    for (const bad of ['', '?device=', '?device=tlora-v2-1-1_6', '?device=heltec-v3-tft', '?device=../heltec-v3', '?hwModel=43', '?device=<script>'])
+      expect(efDeviceFromQuery(bad), bad).toBeNull()
   })
   it('throws on an unknown target', () => {
     expect(() => buildEfDevices((hardwareList as any[]).filter(r => r.platformioTarget !== 'heltec-v3'))).toThrow(/heltec-v3/)
