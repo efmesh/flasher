@@ -3,6 +3,7 @@
 **Modified version.** This branch is a modified copy of the Meshtastic Web Flasher
 (meshtastic/web-flasher, GPL-3.0), changed by the EF Mesh project starting 2026-12-22.
 It is distributed under the same GNU GPL v3.0 (see `LICENSE`). Upstream history is kept.
+People and AI agents new to it: start with `efmesh/AGENTS.md` (what EF adds, commands, rules).
 
 What changed (all in this branch):
 - New EF flow in `app.vue` + `components/ef27/`: device allowlist (`utils/ef27/allowlist.ts`),
