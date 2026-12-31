@@ -1,0 +1,13 @@
+# False positives for efmesh-app/scripts/export-public.sh: <path-glob> <rule> <regex>
+# Upstream meshtastic/web-flasher files, unchanged by EF Mesh (third-party, GPL-3.0):
+# GPL-3.0 licence text, in LICENSE and the copy the flasher serves ("WILL ANY COPYRIGHT HOLDER").
+LICENSE names \bWILL\b
+public/LICENSE.txt names \bWILL\b
+# npm's deprecation notice for an old glob release, quoting its author's public contact (lockfile metadata).
+package-lock.json email Old versions of glob are not supported
+# The Linux "Tux" artwork's embedded RDF metadata, crediting its original artist.
+public/img/devices/meshtasticd_tux.svg email lewing@isc\.tamu\.edu
+# Upstream nRF52 erase UF2 images: a build path from upstream's build machine inside the binary.
+public/uf2/nrf_erase*.uf2 path /home/u
+# Upstream translations of the erase warning (key-backup advice); upstream wording, kept for clean merges.
+i18n/locales/*.json phrase "backup_warning":
