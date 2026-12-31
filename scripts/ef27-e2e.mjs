@@ -51,7 +51,7 @@ const SERIAL_STUB = () => {
 
 const browser = await chromium.launch()
 async function newPage(viewport, opts = {}) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, isMobile: !!opts.mobile, hasTouch: !!opts.mobile, acceptDownloads: true })
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 1, isMobile: !!opts.mobile, hasTouch: !!opts.mobile, acceptDownloads: true, ...(opts.userAgent ? { userAgent: opts.userAgent } : {}) })
   await ctx.addInitScript(SERIAL_STUB)
   const page = await ctx.newPage()
   page.errors = []
@@ -61,6 +61,8 @@ async function newPage(viewport, opts = {}) {
   page.on('request', (r) => { if (!r.url().startsWith(ORIGIN) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) page.foreign.push(r.url()) })
   await page.goto(`${ORIGIN}/${opts.query || ''}`)
   await page.waitForSelector('[data-testid=device-option]')
+  // Every device picture loaded (a full-page screenshot must not catch blank cards).
+  await page.waitForFunction(() => [...document.querySelectorAll('.ef-device img')].every(i => i.complete && i.naturalWidth > 0))
   return page
 }
 const fileFor = (build, target) => manifest.builds.find(b => b.id === build).targets[target].find(f => f.role === 'factory' || f.role === 'uf2')
@@ -79,6 +81,9 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
   const builds = await page.$$eval('[data-testid=build-option]', els => els.map(e => ({ id: e.dataset.build, checked: e.querySelector('input').checked })))
   check('EF build listed first and preselected', builds[0]?.id === 'ef27' && builds[0].checked && builds.filter(b => b.checked).length === 1, JSON.stringify(builds))
   check('official unmodified build offered', builds.some(b => b.id === 'official'))
+  check('desktop Chrome: no "needs a computer" banner', await page.$('[data-testid=need-computer]') === null)
+  check('our three picks are marked', (await page.$$('[data-testid=device-pick]')).length === 3)
+  check('ESP32: "before you install" says the squad and identity are wiped', /squad is wiped/.test(await page.textContent('[data-testid=erase-warning]')) && /security identity/.test(await page.textContent('[data-testid=erase-warning]')))
   check('no Meshtastic product name in header', !(await page.textContent('header')).includes('Meshtastic'))
   check('trademark notice present', (await page.textContent('footer')).includes('Meshtastic® is a registered trademark of Meshtastic LLC'))
   check('firmware source link for selected build', (await page.getAttribute('[data-testid=firmware-source]', 'href')) === manifest.builds[0].source)
@@ -200,7 +205,11 @@ const serialCalls = page => page.evaluate(() => window.__serialCalls)
 
 // ---------- mobile ----------
 {
-  const page = await newPage({ width: 390, height: 844 }, { dpr: 2, mobile: true })
+  const page = await newPage({ width: 390, height: 844 }, { dpr: 2, mobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' })
+  await page.waitForSelector('[data-testid=need-computer]')
+  check('phone: banner on load says flashing needs a computer with Chrome or Edge and a USB cable', /needs a computer/.test(await page.textContent('[data-testid=need-computer]')) && /Chrome or Edge/.test(await page.textContent('[data-testid=need-computer]')) && /USB/.test(await page.textContent('[data-testid=need-computer]')))
+  check('phone: no card says "Installs in this browser"', !(await page.textContent('.ef-devices')).includes('in this browser'))
+  check('phone: every device picture loaded', await page.evaluate(() => [...document.querySelectorAll('.ef-device img')].every(i => i.naturalWidth > 0)))
   await page.screenshot({ path: join(shots, 'mobile-1-devices.png'), fullPage: true })
   await page.click('[data-target=rak4631]')
   await page.waitForSelector('[data-testid=uf2-download]')

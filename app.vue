@@ -3,18 +3,31 @@
     <header class="ef-header">
       <img :src="pub('img/ef27/favicon.svg')" alt="" class="ef-logo" width="40" height="40">
       <div>
-        <h1>EF Mesh Flasher <span class="ef-tag">M-Powered</span></h1>
-        <p class="ef-sub">Put EF Mesh firmware on your node for Electric Forest 2027. About 3 minutes.</p>
+        <h1>EF Mesh Flasher</h1>
+        <p class="ef-sub">Put EF Mesh firmware on your node for Electric Forest 2027. About 3 minutes, on a computer, at home before you go.</p>
       </div>
     </header>
+
+    <div v-if="support !== 'ok'" class="ef-alert ef-alert-warn" role="note" data-testid="need-computer">
+      <p v-if="support === 'phone'">
+        <strong>Flashing needs a computer:</strong> Chrome or Edge on a Windows, Mac, Linux or ChromeOS computer, and a
+        USB data cable. Phones can't install firmware. On a phone? Use the EF Mesh app to set up your node; the firmware
+        update can wait until you're at a computer.
+      </p>
+      <p v-else>
+        <strong>This browser can't install firmware.</strong> Open this page in Google Chrome or Microsoft Edge on a
+        computer (both free) and have a USB data cable ready.
+      </p>
+    </div>
 
     <main class="ef-main">
       <section class="ef-step" data-testid="step-device">
         <h2><span class="ef-num">1</span> Which node do you have?</h2>
         <EfDevicePicker v-model="deviceTarget" :devices="EF_DEVICES" />
         <p class="ef-muted">
-          Not listed? It isn't on the EF list for 2027. Use the
-          <a :href="EF_SETUP_URL">setup page</a> to apply EF settings to firmware you install yourself.
+          Not listed? It isn't on the EF list for 2027. Update it with the official
+          <a href="https://flasher.meshtastic.org" rel="noopener noreferrer">Meshtastic Web Flasher</a> first, then open the
+          <a :href="EF_SETUP_URL">setup page</a> to add the EF settings.
         </p>
       </section>
 
@@ -71,6 +84,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { EF_DEVICES, efDeviceFromQuery } from '~/utils/ef27/allowlist'
 import { EF_SETUP_URL, pub } from '~/utils/ef27/config'
+import { flashSupport, type FlashSupport } from '~/utils/ef27/env'
 import { loadManifest, orderedBuilds, type Ef27Manifest } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'
 import EfDevicePicker from '~/components/ef27/DevicePicker.vue'
@@ -80,6 +94,8 @@ import EfNrf52Guide from '~/components/ef27/Nrf52Guide.vue'
 import EfFooter from '~/components/ef27/EfFooter.vue'
 
 const deviceTarget = ref<string | null>(null)
+// Assume a capable computer until mounted, so the generated HTML has no banner flash on desktops.
+const support = ref<FlashSupport>('ok')
 const buildId = ref<string | null>(null)
 const flashed = ref(false)
 // nRF52 UF2 keeps the node's settings (no erase), so a reused node needs the checker or a factory reset.
@@ -109,6 +125,7 @@ watch([deviceTarget, buildId], () => {
 })
 
 onMounted(async () => {
+  support.value = flashSupport({ hasSerial: 'serial' in navigator, userAgent: navigator.userAgent })
   // A link from /setup (`?device=<env>`) preselects that node; ids outside the EF list are ignored.
   const linked = efDeviceFromQuery(window.location.search)
   if (linked && !deviceTarget.value) deviceTarget.value = linked.target

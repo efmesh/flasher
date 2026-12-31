@@ -24,7 +24,7 @@ const BUILDS = [
     id: 'ef27',
     kind: 'ef',
     default: true,
-    title: 'EF Mesh firmware (M-Powered)',
+    title: 'EF Mesh firmware',
     version: '2.8.4.ef27-cf1f92e',
     summary: 'EF settings built in (MediumFast, US, EF channels, event mode) plus the EF position patch: your squad gets your exact position, and forest-chat gets an approximate one (about 90 m) that anyone at EF can see. Turn forest-chat position off to stop that.',
     // GPL: the source link must name the exact commit each binary was built from (the one in the
@@ -37,7 +37,7 @@ const BUILDS = [
     default: false,
     title: 'Official firmware (unmodified)',
     version: '2.8.4.7e9e4b7',
-    summary: 'The unmodified upstream release, same version. No EF settings or patch: run /setup afterwards to apply the EF settings.',
+    summary: 'The unmodified upstream release, same version. No EF settings or patch: afterwards, open the setup page to add the EF settings.',
     source: 'https://github.com/meshtastic/firmware/tree/7e9e4b7',
   },
 ]

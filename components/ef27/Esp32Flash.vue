@@ -1,10 +1,18 @@
 <template>
   <div class="ef-flash">
+    <div class="ef-alert ef-alert-warn" role="note" data-testid="erase-warning">
+      <p><strong>Before you install: this erases the node completely.</strong></p>
+      <ul>
+        <li><strong>Your squad is wiped</strong>, along with every other channel and the node's name. You re-join the squad afterwards (step 4 does it).</li>
+        <li><strong>The node gets a new security identity.</strong> Friends' private messages to it fail until their app hears the new one, usually within a few minutes on the mesh.</li>
+        <li>Brand-new node? Nothing to lose, go ahead. Used it before? Note your squad's name, or keep a friend's squad QR handy to re-join.</li>
+      </ul>
+    </div>
     <ol class="ef-list">
       <li>Plug the {{ device.name }} into this computer with a USB data cable.</li>
       <li>Press <strong>Check and install</strong>, then pick the node in the pop-up (often "USB JTAG" or "CP210x").</li>
       <li>
-        This erases the node and installs {{ build.title }} ({{ build.version }}).
+        This erases the node (squad, channels, name and security identity) and installs {{ build.title }} ({{ build.version }}).
         If it won't connect, hold the <strong>BOOT</strong> button while plugging it in, then try again.
       </li>
     </ol>

@@ -21,8 +21,8 @@
       </li>
       <li>
         <h3>Put the node in install mode</h3>
-        <p>Plug the {{ device.name }} into your computer. {{ device.uf2!.enterBootloader }}</p>
-        <img :src="pub('img/ef27/uf2-bootloader.svg')" alt="Placeholder: photo of the reset button on this node" class="ef-photo">
+        <p>Plug the {{ device.name }} into your computer with a USB data cable. {{ device.uf2!.enterBootloader }}</p>
+        <p class="ef-muted">It worked if the screen or light changes and the next step's drive appears. Nothing after 10 seconds? Unplug it and try again, a bit faster.</p>
       </li>
       <li>
         <h3>Find the drive</h3>
@@ -30,7 +30,7 @@
           A drive called <template v-for="(n, i) in driveNames" :key="n"><template v-if="i"> or </template><strong>{{ n }}</strong></template>
           appears on your computer, like a USB stick.
         </p>
-        <img :src="pub('img/ef27/uf2-drive.svg')" alt="Placeholder: screenshot of the node's drive in Finder and Explorer" class="ef-photo">
+        <p class="ef-muted">On a Mac it shows in the Finder sidebar under Locations. On Windows, open File Explorer and look under This PC.</p>
       </li>
       <li>
         <h3>Drag the file onto the drive</h3>
@@ -38,7 +38,7 @@
           Drag <code>{{ fileName }}</code> onto that drive. The drive disappears and the
           node restarts by itself. A "disk not ejected properly" warning is normal.
         </p>
-        <img :src="pub('img/ef27/uf2-drag.svg')" alt="Placeholder: the file being dragged onto the drive" class="ef-photo">
+        <p class="ef-muted">The file is in your Downloads folder. Open Downloads in one window and the drive in another, then drag it across.</p>
       </li>
     </ol>
     <fieldset class="ef-reuse" data-testid="uf2-reuse">
@@ -49,6 +49,8 @@
       </p>
       <label><input v-model="reuse" type="radio" value="new" data-testid="uf2-reuse-new"> New, never set up</label>
       <label><input v-model="reuse" type="radio" value="used" data-testid="uf2-reuse-used"> Used before (2026, or any other settings)</label>
+      <p v-if="reuse === 'used'" class="ef-muted" data-testid="uf2-reuse-next">Next we'll send you to the setup page, which finds the old settings that need changing and fixes them (or you can factory reset the node).</p>
+      <p v-else-if="reuse === 'new'" class="ef-muted">Next, the setup page adds your squad and checks everything.</p>
     </fieldset>
     <button
       type="button"
@@ -65,7 +67,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import IntegrityRefusal from './IntegrityRefusal.vue'
-import { pub } from '~/utils/ef27/config'
 import type { EfDevice } from '~/utils/ef27/allowlist'
 import { fetchVerifiedFile, type Ef27Build, type Ef27File } from '~/utils/ef27/manifest'
 import { IntegrityError } from '~/utils/ef27/verify'

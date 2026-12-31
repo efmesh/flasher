@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import hardwareList from '../../public/data/hardware-list.json'
 import { EF_ALLOWLIST, EF_DEVICES, buildEfDevices, efDeviceFromQuery } from './allowlist'
+import { EF_PICKS, flashSupport } from './env'
 import { fetchVerifiedFile, loadManifest, orderedBuilds, resolveFileUrl, validateManifest, type Ef27File } from './manifest'
 import { IntegrityError, sha256Hex, verifySha256 } from './verify'
 
@@ -128,5 +129,19 @@ describe('sha256 gate', () => {
     const file: Ef27File = { role: 'uf2', path: 'ef27/x.uf2', sha256: hex(data), size: 4 }
     await expect(fetchVerifiedFile(file, fakeFetch(data))).resolves.toEqual(data)
     await expect(fetchVerifiedFile(file, fakeFetch(new Uint8Array([1, 2, 3, 5])))).rejects.toBeInstanceOf(IntegrityError)
+  })
+})
+
+describe('flash support (checked on load)', () => {
+  it('a phone is told to use a computer, even if it claims Web Serial', () => {
+    expect(flashSupport({ hasSerial: false, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' })).toBe('phone')
+    expect(flashSupport({ hasSerial: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile' })).toBe('phone')
+  })
+  it('a desktop without Web Serial (Firefox, Safari) is told to use Chrome or Edge', () => {
+    expect(flashSupport({ hasSerial: false, userAgent: 'Mozilla/5.0 (Macintosh) Firefox/130.0' })).toBe('browser')
+    expect(flashSupport({ hasSerial: true, userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0' })).toBe('ok')
+  })
+  it('the three picks are on the EF list', () => {
+    for (const p of EF_PICKS) expect(EF_DEVICES.map(d => d.target)).toContain(p)
   })
 })

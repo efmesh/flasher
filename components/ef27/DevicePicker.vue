@@ -12,9 +12,10 @@
       data-testid="device-option"
       @click="$emit('update:modelValue', d.target)"
     >
-      <img v-if="d.image" :src="pub(`img/devices/${d.image}`)" :alt="''" loading="lazy">
+      <img v-if="d.image" :src="pub(`img/devices/${d.image}`)" :alt="''" width="96" height="96" decoding="async">
+      <span v-if="EF_PICKS.includes(d.target)" class="ef-badge" data-testid="device-pick">Our pick</span>
       <span class="ef-device-name">{{ d.name }}</span>
-      <span class="ef-device-arch">{{ d.arch === 'esp32' ? 'Installs in this browser' : 'Drag-and-drop install' }}</span>
+      <span class="ef-device-arch">{{ d.arch === 'esp32' ? 'Installs from a computer' : 'Drag-and-drop from a computer' }}</span>
     </button>
   </div>
 </template>
@@ -22,6 +23,7 @@
 <script setup lang="ts">
 import type { EfDevice } from '~/utils/ef27/allowlist'
 import { pub } from '~/utils/ef27/config'
+import { EF_PICKS } from '~/utils/ef27/env'
 
 defineProps<{ devices: EfDevice[], modelValue: string | null }>()
 defineEmits<{ 'update:modelValue': [string] }>()

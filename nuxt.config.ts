@@ -55,7 +55,7 @@ export default defineNuxtConfig({
   app: {
     baseURL: efPublicBase,
     head: {
-      title: 'EF Mesh Flasher, M-Powered',
+      title: 'EF Mesh Flasher',
       htmlAttrs: { lang: 'en' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
