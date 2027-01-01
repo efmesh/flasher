@@ -50,7 +50,7 @@
       <label><input v-model="reuse" type="radio" value="new" data-testid="uf2-reuse-new"> New, never set up</label>
       <label><input v-model="reuse" type="radio" value="used" data-testid="uf2-reuse-used"> Used before (2026, or any other settings)</label>
       <p v-if="reuse === 'used'" class="ef-muted" data-testid="uf2-reuse-next">Next we'll send you to the setup page, which finds the old settings that need changing and fixes them (or you can factory reset the node).</p>
-      <p v-else-if="reuse === 'new'" class="ef-muted">Next, the setup page adds your squad and checks everything.</p>
+      <p v-else-if="reuse === 'new'" class="ef-muted">Next, the setup page names your radio, adds your squad and checks everything.</p>
     </fieldset>
     <button
       type="button"

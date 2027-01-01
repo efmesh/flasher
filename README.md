@@ -8,7 +8,7 @@ People and AI agents new to it: start with `efmesh/AGENTS.md` (what EF adds, com
 What changed (all in this branch):
 - New EF flow in `app.vue` + `components/ef27/`: device allowlist (`utils/ef27/allowlist.ts`),
   frozen firmware choice from `ef27-manifest.json` (EF build preselected, official unmodified build offered),
-  ESP32 install in the browser (esptool-js), guided UF2 drag for nRF52, then "Next: set up for EF" -> `/setup`.
+  ESP32 install in the browser (esptool-js), guided UF2 drag for nRF52, then "Next: name your radio and set it up" -> `/setup`.
 - ESP32: the factory image (offset 0) and the littlefs image (spiffs offset from the build's mt.json) are
   written after a full erase, like upstream's clean install; the app-only `update` image and nRF52 `.hex`
   are listed with hashes but never written by the browser.

@@ -61,10 +61,11 @@
       </section>
 
       <section v-if="flashed" class="ef-step ef-step-next" data-testid="step-next">
-        <h2><span class="ef-num">4</span> Set it up for EF</h2>
-        <p>
-          Firmware is on. Next: names, your squad and the sharing switch. It takes about 30 seconds
-          and nothing about your squad is sent to us.
+        <h2><span class="ef-num">4</span> Name your radio and set it up for Forest</h2>
+        <p data-testid="next-text">
+          Firmware is on. Next, give your radio a name and set it up for Forest: on the setup page
+          (efmesh.com/setup), keep it plugged in and follow the steps, or open the EF Mesh app on your phone.
+          It takes about a minute, and nothing about your squad is sent to us.
         </p>
         <div v-if="keptOldSettings" class="ef-alert ef-alert-bad" role="alert" data-testid="next-kept-settings">
           <strong>Required for a node you used before:</strong> your old channels and their position settings are still
@@ -72,7 +73,7 @@
           <code>chgme-squad</code> with position on, can share your exact location with strangers. Before EF, open the
           setup page and fix every red item, or factory reset the node in the Meshtastic app so the EF settings load.
         </div>
-        <a class="ef-btn ef-btn-primary ef-btn-big" :href="EF_SETUP_URL" data-testid="next-setup">Next: set up for EF</a>
+        <a class="ef-btn ef-btn-primary ef-btn-big" :href="EF_SETUP_URL" data-testid="next-setup">Next: name your radio and set it up</a>
       </section>
     </main>
 

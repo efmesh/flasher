@@ -16,7 +16,7 @@ export const EF_PUBLIC_BASE: string = process.env.EF_PUBLIC_BASE || '/'
 /** A file from public/ (e.g. 'img/ef27/favicon.svg') under the app's base path. */
 export const pub = (path: string): string => `${EF_PUBLIC_BASE}${path.replace(/^\/+/, '')}`
 
-/** Where "Next: set up for EF" goes (the efmesh-setup Web Serial checker + QR builder). */
+/** Where "Next: name your radio and set it up" goes (the efmesh-setup Web Serial checker + QR builder). */
 export const EF_SETUP_URL: string = process.env.EF_SETUP_URL || '/setup'
 
 /** sha256 of ef27-manifest.json at build time; the served manifest must match it byte for byte. */

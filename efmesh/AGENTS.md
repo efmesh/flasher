@@ -9,7 +9,7 @@ stay as upstream wrote them. This file covers only what EF Mesh adds. EF Mesh co
 A browser flasher served at efmesh.com/flash for the EF firmware build: a device allowlist of 17 boards
 (`utils/ef27/allowlist.ts`), a frozen firmware choice from `ef27-manifest.json` (the EF build preselected, the
 official unmodified build offered), ESP32 install in the browser (esptool-js), guided UF2 drag steps for
-nRF52, then "Next: set up for EF" to `/setup`. Every file is sha256-checked in the browser before it is
+nRF52, then "Next: name your radio and set it up" to `/setup`. Every file is sha256-checked in the browser before it is
 written (`utils/ef27/verify.ts`); the manifest is pinned by hash at build time. EF code lives in `app.vue`,
 `components/ef27/`, `utils/ef27/` and `scripts/ef27-*.mjs`.
 
@@ -26,7 +26,7 @@ npm install
 EF_DIST=../efmesh-firmware/efmesh/dist/2.8.4-ef27-<sha> npm run ef27:fixtures   # manifest + fixtures from a firmware dist
 npm run ef27:test      # verified 2026-12-30: 19 passed
 npm run ef27:build     # nuxt generate, EF_BASE_URL=http://localhost:4327/flash/ef27; verified 2026-12-30
-npm run ef27:e2e       # headless checks + screenshots in docs/screenshots/, Web Serial stubbed; verified: 43 passed
+npm run ef27:e2e       # headless checks + screenshots in docs/screenshots/, Web Serial stubbed; verified 2027-01-01: 44 passed
 ```
 
 `npm run test:run` (all of upstream's suites) has upstream store suites that fail for a missing optional
